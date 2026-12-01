@@ -27,7 +27,8 @@ x-api: &api
     API_MEDIA_BASE_URL: https://${MEDIA_HOST}
     API_MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-50GB}
     API_SPEXIPEDIA_GRAPHQL_URL: ${SPEXIPEDIA_GRAPHQL_URL:-http://spexipedia-api:8080/api/graphql}
-    API_SPEXIFY_GRAPHQL_URL: ${SPEXIFY_GRAPHQL_URL:-}
+    # Unset falls back to Spexify on the shared network; set to empty when there is no Spexify
+    API_SPEXIFY_GRAPHQL_URL: ${SPEXIFY_GRAPHQL_URL-http://spexify-api:8080/api/graphql}
     API_WORKER_ENABLED: "false"
     API_IMPORT_SAMPLE_DATA: "false"
   restart: unless-stopped
