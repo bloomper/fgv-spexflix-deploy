@@ -108,7 +108,7 @@ docker compose up -d
 | `MAX_UPLOAD_SIZE`                 | The largest upload the deployment accepts; admins can lower it in the web    |
 | `SPEXIPEDIA_GRAPHQL_URL`          | Spexipedia's GraphQL endpoint on the shared network: spex and the change feed |
 | `SPEXIPEDIA_WEB_URL`              | Spexipedia's web, for the application switcher, and the origin `spexflix-media` allows (CORS) for the videos on Spexipedia's spex pages; an origin, without a path |
-| `SPEXIFY_GRAPHQL_URL`, `SPEXIFY_WEB_URL` | Spexify, for links between chapters and tracks; empty without Spexify; also the application switcher |
+| `SPEXIFY_GRAPHQL_URL`, `SPEXIFY_WEB_URL` | Spexify, for links between chapters and tracks (`http://spexify-api:8080/api/graphql` when unset; empty without Spexify); also the application switcher |
 | `SPEXREGISTER_WEB_URL`            | Spexregister's web, for links to a spex; also the application switcher       |
 | `REVIVAL_WEB_URL`             | Nyuppsättning's web, for the application switcher                            |
 | `SPEXGRAM_WEB_URL`, `ARCHIVE_WEB_URL` | Spexgram's and Spexarkiv's webs, for the application switcher         |
