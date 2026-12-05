@@ -18,6 +18,8 @@ x-api: &api
     SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-server:8080/auth/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
     SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://${KEYCLOAK_HOST}/auth/realms/${KEYCLOAK_REALM}
     SPRING_PROFILES_ACTIVE: ${DEPLOY_ENV}
+    # The heap is a share of mem_limit; the serial collector suits small heaps and gives memory back
+    JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=50 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
     LOGGING_FILE_PATH: /data/log_data
     API_KEYCLOAK_URL: http://keycloak-server:8080/auth
     API_KEYCLOAK_REALM: ${KEYCLOAK_REALM}
@@ -31,6 +33,7 @@ x-api: &api
     API_SPEXIFY_GRAPHQL_URL: ${SPEXIFY_GRAPHQL_URL-http://spexify-api:8080/api/graphql}
     API_WORKER_ENABLED: "false"
     API_IMPORT_SAMPLE_DATA: "false"
+  mem_limit: ${API_MEMORY:-768m}
   restart: unless-stopped
   logging: *logging
   security_opt: *security-opt
@@ -53,6 +56,13 @@ x-api: &api
 services:
   spexflix-mysql:
     image: ${MYSQL_IMAGE:-mysql:8.4}
+    # A small footprint: no Performance Schema and no binary log (backups use mysqldump)
+    command:
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_SIZE:-128M}
+      - --disable-log-bin
+      - --skip-name-resolve
+      - --max-connections=100
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_ROOT_PASSWORD
@@ -99,7 +109,10 @@ services:
     environment:
       <<: *api-environment
       API_WORKER_ENABLED: "true"
+      # ffmpeg runs in the same container and counts against mem_limit, so the JVM gets a small share
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=25 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
     cpus: ${WORKER_CPUS:-2}
+    mem_limit: ${WORKER_MEMORY:-1536m}
     depends_on:
       spexflix-mysql:
         condition: service_healthy
