@@ -65,6 +65,10 @@ server {
             video/mp2t ts;
             text/vtt vtt;
             image/jpeg jpg;
+            # An uploaded poster keeps its own type: poster-uploaded.<jpg|png|webp|gif>
+            image/png png;
+            image/webp webp;
+            image/gif gif;
         }
         default_type application/octet-stream;
         alias /media/hls/$uuid/$file;
