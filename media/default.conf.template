@@ -16,6 +16,12 @@ map $http_origin $media_cors_origin {
     default "";
 }
 
+# An uploaded SVG poster is served as it is: opened on its own it keeps its styles but runs no script and loads nothing
+map $uri $media_image_csp {
+    "~\.svg$" "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+    default "";
+}
+
 map $uri $media_uuid {
     "~^/v/\d+/[^/]+/(?<u>[0-9a-f-]{36})/" $u;
     default -;
@@ -55,6 +61,8 @@ server {
         add_header Access-Control-Expose-Headers "Content-Length, Content-Range" always;
         add_header Cache-Control "private, max-age=3600" always;
         add_header X-Content-Type-Options nosniff always;
+        # Empty, and so left out, for everything but an SVG
+        add_header Content-Security-Policy $media_image_csp always;
 
         if ($request_method = OPTIONS) {
             return 204;
@@ -65,6 +73,11 @@ server {
             video/mp2t ts;
             text/vtt vtt;
             image/jpeg jpg;
+            # An uploaded poster keeps its own type: poster-uploaded.<jpg|png|webp|gif|svg>
+            image/png png;
+            image/webp webp;
+            image/gif gif;
+            image/svg+xml svg;
         }
         default_type application/octet-stream;
         alias /media/hls/$uuid/$file;
