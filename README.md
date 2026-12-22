@@ -113,6 +113,7 @@ docker compose up -d
 | `SPEXREGISTER_WEB_URL`            | Spexregister's web, for links to a spex; also the application switcher       |
 | `REVIVAL_WEB_URL`             | Nyuppsättning's web, for the application switcher                            |
 | `SPEXGRAM_WEB_URL`, `ARCHIVE_WEB_URL` | Spexgram's and Spexarkiv's webs, for the application switcher         |
+| `MEDIA_DIR`                       | The host's folder for the videos (default `./data/media`); see *Media on another disk* |
 | `API_IMPORT_SAMPLE_DATA`          | `true` on staging only: replaces all data at every start                     |
 | `API_SAMPLE_DATA_SIZE`, `API_SAMPLE_DATA_PREPROCESSED` | `small` or `large`; `true` to process every sample video at start |
 | `SUPPORT_EMAIL`, `FEEDBACK_EMAIL` | Shown on the Support and About pages                                         |
@@ -128,7 +129,7 @@ Changing it invalidates every address handed out, which only makes open players 
 
 ## Media
 
-Everything lies under `data/media/`, mounted into the API and the worker; `spexflix-media` mounts only `data/media/hls`
+Everything lies under `MEDIA_DIR` (`data/media/` by default), mounted into the API and the worker; `spexflix-media` mounts only its `hls/`
 read-only:
 
 | Folder       | Content                                                         | Back up |
@@ -136,6 +137,31 @@ read-only:
 | `originals/` | The uploaded files, the archive copies                          | Yes     |
 | `hls/`       | Renditions, thumbnails, posters and subtitles                   | Subtitles and uploaded posters; renditions can be remade |
 | `uploads/`   | Unfinished uploads, deleted after 24 hours                      | No      |
+
+### Media on another disk
+
+`MEDIA_DIR` in `.env` moves the videos to another disk or a network share, e.g. `MEDIA_DIR=/mnt/media/fgv/spexflix`.
+Without it they lie in `data/media/`. The database, imports and logs stay on the local disk;
+databases don't belong on a network share.
+
+```shell
+sudo mkdir -p /mnt/media/fgv/spexflix/hls
+sudo chown -R 1000:1000 /mnt/media/fgv/spexflix
+```
+
+The containers write as UID 1000. An NFS server may refuse `chown` from root; set the owner on the server then.
+
+Use a folder below the mount point, not the mount point itself. Docker doesn't create a missing `MEDIA_DIR`, so the
+containers fail to start when the disk isn't mounted instead of writing to the local disk. Docker doesn't try again by
+itself, so let it wait for the mount when the host starts, with `sudo systemctl edit docker`:
+
+```ini
+[Unit]
+RequiresMountsFor=/mnt/media
+```
+
+To move an existing deployment: `docker compose down`, copy with `sudo rsync -aH data/media/ <MEDIA_DIR>/`, set
+`MEDIA_DIR`, and `docker compose up -d`. Delete the old folder when everything works.
 
 ## First start
 

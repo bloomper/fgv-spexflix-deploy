@@ -98,7 +98,12 @@ services:
       API_WEB_URL: https://${WEB_HOST}
     volumes:
       - ./data/api/log_data:/data/log_data
-      - ./data/media:/data/media
+      - type: bind
+        source: ${MEDIA_DIR:-./data/media}
+        target: /data/media
+        # A missing folder (a disk that isn't mounted) is an error instead of an empty folder on the host
+        bind:
+          create_host_path: false
       - ./data/imports:/data/imports
     networks:
       - default
@@ -121,7 +126,12 @@ services:
         condition: service_healthy
     volumes:
       - ./data/worker/log_data:/data/log_data
-      - ./data/media:/data/media
+      - type: bind
+        source: ${MEDIA_DIR:-./data/media}
+        target: /data/media
+        # A missing folder (a disk that isn't mounted) is an error instead of an empty folder on the host
+        bind:
+          create_host_path: false
     networks:
       - default
       - fgv
@@ -200,7 +210,13 @@ services:
       retries: 10
     volumes:
       - ./media/default.conf.template:/etc/nginx/templates/default.conf.template:ro
-      - ./data/media/hls:/media/hls:ro
+      - type: bind
+        source: ${MEDIA_DIR:-./data/media}/hls
+        target: /media/hls
+        read_only: true
+        # A missing folder (a disk that isn't mounted) is an error instead of an empty folder on the host
+        bind:
+          create_host_path: false
     networks:
       - fgv
     secrets:
